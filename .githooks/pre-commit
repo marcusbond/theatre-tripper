@@ -1,0 +1,9 @@
+#!/bin/sh
+# Blocks commits whose staged changes contain secrets.
+
+if ! command -v mise >/dev/null 2>&1; then
+  echo "pre-commit: mise is not installed (brew install mise, then mise install)" >&2
+  exit 1
+fi
+
+exec mise exec -- gitleaks git --pre-commit --staged --redact --no-banner

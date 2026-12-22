@@ -1,0 +1,23 @@
+#!/bin/sh
+# Rejects commit subjects that do not follow Conventional Commits.
+
+subject=$(head -n 1 "$1")
+
+case $subject in
+  "Merge "* | "Revert "* | "Reapply "* | "fixup! "* | "squash! "* | "amend! "*) exit 0 ;;
+esac
+
+pattern='^(feat|fix|docs|refactor|test|ci|build|chore|revert)(\([^()]+\))?!?: [^ ].*$'
+
+if printf '%s\n' "$subject" | grep -Eq "$pattern" && [ "${#subject}" -le 72 ]; then
+  exit 0
+fi
+
+cat >&2 <<EOF
+Commit subject rejected: $subject
+
+Expected "type: subject" or "type(scope): subject", up to 72 characters.
+Types: feat, fix, docs, refactor, test, ci, build, chore, revert
+Example: docs: update readme
+EOF
+exit 1
